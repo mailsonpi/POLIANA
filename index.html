@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poliana Anunciação</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+      
+      :root {
+        --radius: 0.625rem;
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.145 0 0);
+        --popover: oklch(1 0 0);
+        --popover-foreground: oklch(0.145 0 0);
+        --primary: oklch(0.205 0 0);
+        --primary-foreground: oklch(0.985 0 0);
+        --secondary: oklch(0.97 0 0);
+        --secondary-foreground: oklch(0.205 0 0);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --accent: oklch(0.97 0 0);
+        --accent-foreground: oklch(0.205 0 0);
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: oklch(0.922 0 0);
+        --input: oklch(0.922 0 0);
+        --ring: oklch(0.708 0 0);
+      }
+
+      .dark {
+        --background: oklch(0.145 0 0);
+        --foreground: oklch(0.985 0 0);
+        --card: oklch(0.205 0 0);
+        --card-foreground: oklch(0.985 0 0);
+        --popover: oklch(0.205 0 0);
+        --popover-foreground: oklch(0.985 0 0);
+        --primary: oklch(0.922 0 0);
+        --primary-foreground: oklch(0.205 0 0);
+        --secondary: oklch(0.269 0 0);
+        --secondary-foreground: oklch(0.985 0 0);
+        --muted: oklch(0.269 0 0);
+        --muted-foreground: oklch(0.708 0 0);
+        --accent: oklch(0.269 0 0);
+        --accent-foreground: oklch(0.985 0 0);
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: oklch(1 0 0 / 10%);
+        --input: oklch(1 0 0 / 15%);
+        --ring: oklch(0.556 0 0);
+      }
+
+      * {
+        border-color: var(--border);
+        font-family: 'Inter', sans-serif;
+      }
+      
+      body {
+        background-color: var(--background);
+        color: var(--foreground);
+      }
+
+      .card {
+        background-color: var(--card);
+        color: var(--card-foreground);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: var(--radius);
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background-color: #ea580c;
+        color: white;
+        padding: 0.5rem 1rem;
+      }
+
+      .btn-primary:hover {
+        background-color: #c2410c;
+      }
+
+      .input {
+        display: flex;
+        height: 2.5rem;
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background-color: var(--background);
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+
+      .input:focus {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 0.25rem 0.625rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .icon {
+        width: 1rem;
+        height: 1rem;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .hero-image {
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius);
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--radius);
+        position: relative;
+        max-width: 90%;
+        width: 400px;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .modal-close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+      const { useState } = React;
+
+      // Componentes UI simples
+      const Button = ({ children, className = "", onClick, type = "button", size = "default", ...props }) => {
+        const sizeClasses = {
+          default: "h-10 px-4 py-2",
+          lg: "h-11 px-8 py-3 text-lg"
+        };
+        
+        return (
+          <button
+            type={type}
+            className={`btn btn-primary ${sizeClasses[size]} ${className}`}
+            onClick={onClick}
+            {...props}
+          >
+            {children}
+          </button>
+        );
+      };
+
+      const Input = ({ className = "", ...props }) => {
+        return (
+          <input
+            className={`input ${className}`}
+            {...props}
+          />
+        );
+      };
+
+      const Card = ({ children, className = "" }) => {
+        return (
+          <div className={`card ${className}`}>
+            {children}
+          </div>
+        );
+      };
+
+      const CardHeader = ({ children, className = "" }) => {
+        return (
+          <div className={`p-6 ${className}`}>
+            {children}
+          </div>
+        );
+      };
+
+      const CardContent = ({ children, className = "" }) => {
+        return (
+          <div className={`p-6 pt-0 ${className}`}>
+            {children}
+          </div>
+        );
+      };
+
+      const CardTitle = ({ children, className = "" }) => {
+        return (
+          <h3 className={`text-2xl font-semibold leading-none tracking-tight ${className}`}>
+            {children}
+          </h3>
+        );
+      };
+
+      const CardDescription = ({ children, className = "" }) => {
+        return (
+          <p className={`text-sm text-gray-600 ${className}`}>
+            {children}
+          </p>
+        );
+      };
+
+      const Badge = ({ children, className = "" }) => {
+        return (
+          <div className={`badge bg-orange-100 text-orange-800 hover:bg-orange-200 ${className}`}>
+            {children}
+          </div>
+        );
+      };
+
+      // Componente Modal do Formulário
+      const Modal = ({ show, onClose, children }) => {
+        if (!show) {
+          return null;
+        }
+        return (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <button onClick={onClose} className="modal-close-btn">&times;</button>
+              {children}
+            </div>
+          </div>
+        );
+      };
+
+      // Ícones SVG simples
+      const CheckCircle = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      );
+
+      const Download = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+      );
+
+      const Shield = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
+
+      const Users = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      );
+
+      const Brain = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M9.5 2A2.5 2.5 0 0012 4.5v15a2.5 2.5 0 00-2.5-2.5h-1A2.5 2.5 0 016 14.5v-1A2.5 2.5 0 003.5 11H2a2 2 0 010-4h1.5A2.5 2.5 0 006 4.5v-1A2.5 2.5 0 018.5 1h1z" />
+        </svg>
+      );
+
+      const FileText = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10,9 9,9 8,9" />
+        </svg>
+      );
+
+      const Phone = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
+        </svg>
+      );
+
+      const Mail = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+          <polyline points="22,6 12,13 2,6" />
+        </svg>
+      );
+
+      const MapPin = ({ className = "" }) => (
+        <svg className={`icon ${className}`} viewBox="0 0 24 24">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      );
+
+      function App() {
+        const [showModal, setShowModal] = useState(false);
+        const ebookUrl = "https://gamma.app/docs/Desvendando-a-NR-01-e-a-Lei-148312024-sa5maqonef445ny";
+        const formspreeUrl = "https://formspree.io/f/xyzdzkjy";
+
+        const handleFormSubmit = async (event) => {
+          event.preventDefault();
+
+          const form = event.target;
+          const formData = new FormData(form);
+
+          try {
+            // Envia os dados para a Formspree em segundo plano
+            await fetch(formspreeUrl, {
+              method: "POST",
+              body: formData,
+              headers: {
+                'Accept': 'application/json'
+              }
+            });
+
+            // Redireciona o usuário para o e-book
+            window.location.href = ebookUrl;
+
+          } catch (error) {
+            console.error("Erro ao enviar formulário:", error);
+            alert("Ocorreu um erro ao tentar baixar o e-book. Por favor, tente novamente.");
+          }
+        };
+
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50">
+            {/* Header */}
+            <header className="bg-white shadow-sm">
+              <div className="container mx-auto px-4 py-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-2xl font-bold text-blue-900">
+                   Poliana Anunciação
+                  </div>
+                  <div className="hidden md:flex items-center space-x-6 text-sm text-gray-600">
+                    <span className="flex items-center">
+                      <Phone className="w-4 h-4 mr-1" /> (75)98283-5273
+                    </span>
+                    <span className="flex items-center">
+                      <Mail className="w-4 h-4 mr-1" /> TEXTO TEXTO TEXTO
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* Hero Section */}
+            <section className="py-20 px-4">
+              <div className="container mx-auto">
+                <div className="grid lg:grid-cols-2 gap-12 items-center">
+                  <div className="space-y-8">
+                    <div className="space-y-4">
+                      <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-200">
+                        🚨 ATENÇÃO ATENÇÃO ATENÇÃO
+                      </Badge>
+                      <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
+                        Quer saber o básico  <br />
+                        <span className="text-blue-600">e aumentar o faturamento do seu consultorio?</span>
+                      </h1>
+                      <p className="text-xl text-gray-600 leading-relaxed">
+                        TEXTO TEXTO TEXTO
+                      </p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">Full Face toxina botulínica</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">Tirar dúvidas</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">Certificado</span>
+                      </div>
+
+                       <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">100% Ao vivo</span>
+                      </div>
+
+                       <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">Paciente Modelo Real</span>
+                      </div>
+
+                       <div className="flex items-center space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-gray-700">Perguntas e respostas</span>
+                      </div>
+                    </div>
+
+                    {/* Formulário Mobile */}
+                    <div className="lg:hidden">
+                      <Card className="shadow-lg">
+                        <CardHeader>
+                          <CardTitle className="text-center text-green-700">
+                            <div className="flex items-center justify-center mb-2">
+                              <Download className="w-6 h-6" />
+                            </div>
+                            Baixe Gratuitamente
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <form onSubmit={handleFormSubmit} className="space-y-4">
+                            <Input
+                              type="text"
+                              name="nome"
+                              placeholder="Seu nome completo"
+                              required
+                            />
+                            <Input
+                              type="email"
+                              name="email"
+                              placeholder="Seu melhor e-mail"
+                              required
+                            />
+                            <Input
+                              type="text"
+                              name="empresa"
+                              placeholder="Especialização"
+                              required
+                            />
+                            <Input
+                              type="text"
+                              name="cargo"
+                              placeholder="Formação"
+                              required
+                            />
+                            <Input
+                              type="tel"
+                              name="telefone"
+                              placeholder="Telefone (opcional)"
+                            />
+                            <Button type="submit" className="w-full py-3">
+                             TEXTO TEXTO TEXTO
+                            </Button>
+                          </form>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <img 
+                      src="2.png"
+                      alt="Bem-estar no trabalho" 
+                      className="hero-image"
+                    />
+                    <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-lg shadow-lg">
+                      <div className="text-2xl font-bold text-blue-600">+7000</div>
+                      <div className="text-sm text-gray-600">Atendimentos</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Formulário Desktop */}
+            <section className="hidden lg:block py-16 bg-white">
+              <div className="container mx-auto px-4">
+                <div className="max-w-4xl mx-auto">
+                  <Card className="shadow-2xl">
+                    <CardHeader className="text-center">
+                      <CardTitle className="text-3xl text-green-700 flex items-center justify-center">
+                        <Download className="w-8 h-8 mr-3" />
+                      Garanta sua Vaga
+                      </CardTitle>
+                      <CardDescription className="text-lg">
+                        Preencha os dados abaixo e receba imediatamente em seu e-mail
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleFormSubmit} className="grid md:grid-cols-2 gap-6">
+                        <Input
+                          type="text"
+                          name="nome"
+                          placeholder="Seu nome completo"
+                          required
+                          className="h-12"
+                        />
+                        <Input
+                          type="email"
+                          name="email"
+                          placeholder="Seu melhor e-mail"
+                          required
+                          className="h-12"
+                        />
+                        <Input
+                          type="text"
+                          name="empresa"
+                          placeholder="Especialização"
+                          required
+                          className="h-12"
+                        />
+                        <Input
+                          type="text"
+                          name="cargo"
+                          placeholder="Formação"
+                          required
+                          className="h-12"
+                        />
+                        <Input
+                          type="tel"
+                          name="telefone"
+                          placeholder="Telefone (opcional)"
+                          className="h-12 md:col-span-2"
+                        />
+                        <Button type="submit" className="md:col-span-2 py-4 text-lg">
+                          Enviar
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </section>
+
+            {/* Seção de Valor */}
+            <section className="py-20 bg-gray-50">
+              <div className="container mx-auto px-4">
+                <div className="text-center mb-16">
+                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+                    Participe e saia na frente
+                  </h2>
+                  <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-8">
+                  <Card className="text-center hover:shadow-lg transition-shadow">
+                    <CardContent className="pt-8">
+                      <Shield className="w-16 h-16 text-blue-600 mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold mb-3">Certificado</h3>
+                      <p className="text-gray-600">
+                        Garanta seu Certificado
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="text-center hover:shadow-lg transition-shadow">
+                    <CardContent className="pt-8">
+                      <Brain className="w-16 h-16 text-green-600 mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold mb-3">100% Ao vivo</h3>
+                      <p className="text-gray-600">
+                       Aula em tempo real e Ao vivo
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="text-center hover:shadow-lg transition-shadow">
+                    <CardContent className="pt-8">
+                      <Users className="w-16 h-16 text-purple-600 mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold mb-3">Paciente Real</h3>
+                      <p className="text-gray-600">
+                        Paciente Real para aplicarmos nossos conhecimentos
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </section>
+
+            {/* Sobre a Black Belt */}
+            <section className="py-20 bg-white">
+              <div className="container mx-auto px-4">
+                <div className="grid lg:grid-cols-2 gap-12 items-center">
+                  <div>
+                    <img 
+                      src="1.png"
+                      alt="TEXTO TEXTO TEXTO" 
+                      className="rounded-lg shadow-lg w-full h-auto"
+                    />
+                  </div>
+                  <div className="space-y-6">
+                    <h2 className="text-3xl lg:text-4xl font-bold text-gray-900">
+                      Saiba mais sobre mim
+                    </h2>
+                 
+                    <div className="space-y-4">
+                      <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong>Especialista em Estetica</strong> 
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong> 11 anos de especialização Profissional</strong> 
+                        </div>
+                      </div>
+
+
+
+
+  <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong> Especialista em dermatologia</strong> 
+                        </div>
+                      </div>
+
+
+  <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong> Formada pela faculdade Nobre de Feira de Santana, Bahia</strong> 
+                        </div>
+                      </div>
+
+                      <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong>Pós-Graduada em obstetrícia pelo centro universitário internacional Uninter</strong> 
+                        </div>
+                      </div>
+
+                          <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong>Pós em dermatologia estetica pela Faculdade Uniateneu </strong> 
+                        </div>
+                      </div>
+
+                        <div className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 mt-1" />
+                        <div>
+                          <strong>Espacializando em ormonização facil e corporal pela Next Level Harmonization nos EUA</strong> 
+                        </div>
+                      </div>
+
+
+                    </div>
+                    <div className="bg-blue-50 p-6 rounded-lg">
+                      <p className="text-blue-800 font-medium">
+                        Uma aula que vai somar e muito na sua correira Profissional
+                     
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Conteúdo do E-book */}
+            <section className="py-20 bg-gray-50">
+              <div className="container mx-auto px-4">
+                <div className="text-center mb-16">
+                  <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+                Tudo inclusco!
+                  </h2>
+                  <p className="text-xl text-gray-600">
+                 
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[
+                    "Imersão com Pratica em modelo Real",
+                    "100% Ao vivo",
+                    "Garantia de certificação",
+                    "3 Horas de Imersão",
+                    "Certificado da Carha Horária",
+                    "Técnicas de aplicações em toxina botulínica",
+                     "Planejamento Estético seguro",
+                     
+
+                  ].map((item, index) => (
+                    <div key={index} className="flex items-center space-x-3 bg-white p-4 rounded-lg shadow">
+                      <FileText className="w-6 h-6 text-blue-600" />
+                      <span className="font-medium">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* CTA Final */}
+            <section className="py-20 bg-gradient-to-r from-blue-600 to-green-600 text-white">
+              <div className="container mx-auto px-4 text-center">
+                <h2 className="text-3xl lg:text-4xl font-bold mb-6">
+               Para os profissionais que buscam o nível mais alto em técnicas avançadas em toxina botulínica
+                </h2>
+                <p className="text-xl mb-8 max-w-2xl mx-auto">
+             Esse será seu Proximo passo!
+                </p>
+                <Button 
+                  size="lg" 
+                  className="px-8 py-4 text-lg"
+                  onClick={() => setShowModal(true)} // AÇÃO CORRIGIDA AQUI
+                >
+                Quero participar
+                </Button>
+              </div>
+            </section>
+
+          
+
+            {/* Modal do Formulário */}
+            <Modal show={showModal} onClose={() => setShowModal(false)}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-center text-green-700">
+                    <div className="flex items-center justify-center mb-2">
+                      <Download className="w-6 h-6" />
+                    </div>
+                    Baixe Gratuitamente
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleFormSubmit} className="space-y-4">
+                    <Input
+                      type="text"
+                      name="nome"
+                      placeholder="Seu nome completo"
+                      required
+                    />
+                    <Input
+                      type="email"
+                      name="email"
+                      placeholder="Seu melhor e-mail"
+                      required
+                    />
+                    <Input
+                      type="text"
+                      name="empresa"
+                      placeholder="Nome da empresa"
+                      required
+                    />
+                    <Input
+                      type="text"
+                      name="cargo"
+                      placeholder="Seu cargo"
+                      required
+                    />
+                    <Input
+                      type="tel"
+                      name="telefone"
+                      placeholder="Telefone (opcional)"
+                    />
+                    <Button type="submit" className="w-full py-3">
+                      BAIXAR E-BOOK GRATUITO
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </Modal>
+          </div>
+        );
+      }
+
+      ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+  </body>
+</html>
